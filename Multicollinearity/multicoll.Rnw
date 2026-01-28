@@ -1,0 +1,258 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{float}
+\geometry{margin=1in}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell} 
+
+\title{Exercise Sheet 8}
+\author{Erik Kobler}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+
+<<mr1,echo=FALSE,message=FALSE,fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+library(dplyr)
+library(kableExtra)
+library(broom)
+library(ggplot2)
+library(stringr)
+library(patchwork)
+library(tidyr)
+
+@
+
+\section{Multicollinearity}
+
+In this experiment, we simulate a multiple regression model, with variables $X_1$ and $X_2$ correlated with each other (to different degrees): \\
+\begin{center}
+$y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_3$
+\end{center}
+
+<<multi1,echo=FALSE,message=FALSE,warning=FALSE,fig.width=8,fig.height=6,out.width="0.8\\textwidth">>=
+pacman::p_load(MASS)
+
+n= 50
+R = 500 #repitititions
+r_STEPSIZE =0.05
+
+#1. Parameters
+beta_0 = 0 
+beta_1 = 2
+beta_2 = 3
+beta_3 = 5
+mu = c(0,0,0)
+
+simulations = data.frame(r=c(),run=c() , beta_0=c(),beta_1=c(),beta_2=c(),beta_3=c() )
+for(r in seq(0.0,0.95,by=r_STEPSIZE)) {
+  Sigma = matrix(data=c(1,r,0,r,1,0,0,0,1),nrow = 3,byrow = TRUE)
+  
+  for(i in 1:R) {
+  
+    #1. Draw sample
+    X = mvrnorm(n=n , mu=mu, Sigma=Sigma)
+    X=cbind(Intercept=1,X)
+    
+    #2. Error and Y
+    eps = rnorm(n,0,3)
+    Y = beta_0 + beta_1*X[,2] + beta_2*X[,3] + beta_3*X[,4] + eps
+  
+    X_t = t(X)
+    beta_hat = (solve(X_t %*% X)) %*% X_t %*% Y
+    
+    row = data.frame(r=r,
+                     run=i,
+                     beta_0=beta_hat[1],
+                     beta_1=beta_hat[2],
+                     beta_2=beta_hat[3],
+                     beta_3=beta_hat[4])
+    
+    simulations = rbind(simulations,row)
+  }
+}
+
+#calculate variances
+variances = simulations %>%
+  group_by(r) %>%
+  summarise(
+    var_beta_0 = var(beta_0),
+    var_beta_1 = var(beta_1),
+    var_beta_2 = var(beta_2),
+    var_beta_3 = var(beta_3),
+  ) %>%
+  ungroup()
+
+variance_table = variances
+
+variances = variances %>%
+  pivot_longer(cols=starts_with("var"),names_to = "variance")
+
+#prepare plotting -> long format
+simulations_long = simulations %>%
+  pivot_longer(cols=starts_with("beta"),names_to="beta")
+
+#Plot variances
+variances %>%
+  ggplot(aes(r,value)) + geom_line()  + facet_wrap(~variance) + theme_minimal()
+
+#Table for variances
+kable(variance_table,caption="Variances for different values of r",align="c",digits=2) %>%
+  kable_styling(latex_options = "HOLD_position")
+
+#Plot distribution of betas (= more detailed view)
+simulations_long$true_beta = rep(c(beta_0,beta_1,beta_2,beta_3),nrow(simulations_long)/4 )
+
+h_line_lookup_table = data.frame(
+  beta = c("beta_0","beta_1","beta_2","beta_3"),
+  h = c(beta_0,beta_1,beta_2,beta_3)
+)
+
+simulations_long %>%
+  mutate(r=as.factor(r)) %>%
+  ggplot(aes(x=r,y=value)) +
+  geom_boxplot()+
+  geom_jitter(aes(x=r,y=value),width=0.3,alpha=0.02)+ facet_wrap(~beta)+
+  geom_hline(data=h_line_lookup_table,aes(yintercept=h),col="red",linewidth=0.4)+
+  scale_x_discrete(breaks=function(x) x[c(TRUE,FALSE)]  )+
+  theme_minimal()
+
+
+
+
+@
+
+\section{Variance Inflation Factor}
+
+(a) First, we simulate  data with different degrees of correlation for variables \textit{x1} and \textit{x2} ($n=1000$).
+
+<<pacjages,echo=FALSE,message=FALSE,fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+library(dplyr)
+library(kableExtra)
+library(broom)
+library(ggplot2)
+library(stringr)
+library(patchwork)
+library(tidyr)
+
+pacman::p_load(MASS,patchwork)
+
+n= 1000
+R = 1 #repitititions
+r_STEPSIZE =0.01
+
+#1. Parameters
+beta_0 = 0 
+beta_1 = 2
+beta_2 = 3
+beta_3 = 5
+mu = c(0,0,0)
+
+simulations = data.frame(r=c(),run=c() , beta_0=c(),beta_1=c(),beta_2=c(),beta_3=c() )
+raw_data = data.frame(r=c(),run=c(),y=c(),x1=c(),x2=c(),x3=c())
+for(r in seq(0.0,0.99,by=r_STEPSIZE)) {
+  Sigma = matrix(data=c(1,r,0,r,1,0,0,0,1),nrow = 3,byrow = TRUE)
+  
+  for(i in 1:R) {
+  
+    #1. Draw sample
+    X = mvrnorm(n=n , mu=mu, Sigma=Sigma)
+    X=cbind(Intercept=1,X)
+    
+    #2. Error and Y
+    eps = rnorm(n,0,3)
+    Y = beta_0 + beta_1*X[,2] + beta_2*X[,3] + beta_3*X[,4] + eps
+  
+    X_t = t(X)
+    beta_hat = (solve(X_t %*% X)) %*% X_t %*% Y
+    
+    row = data.frame(r=r,
+                     run=i,
+                     beta_0=beta_hat[1],
+                     beta_1=beta_hat[2],
+                     beta_2=beta_hat[3],
+                     beta_3=beta_hat[4])
+    
+    simulations = rbind(simulations,row)
+    
+    raws = data.frame(r=rep(r,times=n),
+                      run=rep(i,times=n),
+                      y=Y,
+                      x1=X[,2],
+                      x2=X[,3],
+                      x3=X[,4])
+    raw_data = rbind(raw_data,raws)
+  }
+}
+
+rs = unique(raw_data$r)
+runs = unique(raw_data$run)
+
+model_summaries=data.frame(r=c(),run=c(),R2=c(),R2_x1=c(),R2_x2=c(),R2_x3=c())
+for (r_val in rs) {
+  for (run_val in runs) {
+    df = raw_data %>%
+      filter(r==r_val & run==run_val)
+    #print(df %>% slice_head(n=5))
+    
+    model = lm(formula = y~x1+x2+x3 , data=df)
+    modelx1 = lm(formula = x1~x2+x3 , data=df)
+    modelx2 = lm(formula = x2~x1+x3 , data=df)
+    modelx3 = lm(formula = x3~x1+x2 , data=df)
+    
+    row = data.frame(r=r_val,run=run_val,
+                     R2 = glance(model)$r.squared,
+                     R2_x1 = glance(modelx1)$r.squared,
+                     R2_x2 = glance(modelx2)$r.squared,
+                     R2_x3 = glance(modelx3)$r.squared
+                     )
+    model_summaries = rbind(model_summaries,row)
+    
+  }
+}
+
+model_summaries = model_summaries %>%
+  mutate(
+    VIF_x1 = 1 / (1-R2_x1),
+    VIF_x2 = 1 / (1-R2_x2),
+    VIF_x3 = 1 / (1-R2_x3)
+  )
+
+model_summaries_table = model_summaries %>%
+  filter(run==1) %>%
+  filter( (row_number()-1) %% 5 ==0)
+
+kable(model_summaries_table,digits=2,caption="VIF for different degrees of multicollinearity",align="c")%>%
+  kable_styling(latex_options = "HOLD_position")
+
+model_summaries = model_summaries %>%
+  dplyr::select(r,run,VIF_x1,VIF_x2,VIF_x3) %>%
+  pivot_longer(cols=c(VIF_x1,VIF_x2,VIF_x3),names_to = "variable",values_to = "value")
+
+model_summaries %>%
+  ggplot(aes(x=r,y=value)) + geom_line() + theme_minimal() + facet_grid(run~variable)
+
+
+@
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}

@@ -1,0 +1,229 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{float}
+\geometry{margin=1in}
+
+\title{Pearson \& Spearman Correlation}
+\author{Erik Kobler}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Pearson \& Spearman}
+
+First, we look at pearson and spearman corrleations of the following random variables:
+\begin{itemize}
+\item $X \sim \mathrm{Uniform}(1,2)$ and $Y= 8X + \varepsilon$, where $\varepsilon \sim \mathrm{Normal}(1.5,1)$
+
+\item $\log(X)$ and $\log(Y)$
+\item $-X^6$ and $-Y^6$
+
+\end{itemize}
+
+<<1a, fig.width=10,fig.height=6,out.width="0.8\\textwidth">>=
+n=1000
+X = runif(n=n,min=1,max=2)
+eps = rnorm(n=n,1.5,1)
+Y=8*X+eps
+
+r1 = cor(X,Y)
+rho1= cor(X,Y,method="spearman")
+
+r2 = cor(log(X),log(Y))
+rho2 = cor(log(X),log(Y),method="spearman")
+
+r3 = cor(-X^6,-Y^6)
+rho3 = cor(-X^6,-Y^6,method = "spearman")
+
+par(mfrow = c(1, 3))     
+par(mar = c(4, 4, 2, 1))
+
+plot(X,Y)
+model <- lm(Y~X)
+abline(model,col="red")
+plot(log(X),log(Y))
+model <- lm(log(Y)~log(X))
+abline(model,col="red")
+plot(-X^6,-Y^6)
+model <- lm(-Y^6~-X^6)
+abline(model,col="red")
+
+@
+\begin{itemize}
+
+\item The Pearson correlation of X and Y is \(r\) = \Sexpr{round(r1,4)}, their Spearman correlation
+is $\rho=\Sexpr{round(rho1,4)}$
+
+\item The Pearson correlation of $\log(X)$ and $\log(Y)$ is \(r\) = \Sexpr{round(r2,4)}, their
+Spearman correlation is $\rho=\Sexpr{round(rho2,4)}$
+
+\item The Pearson correlation of $-X^6$ and $-Y^6$ is \(r\) = \Sexpr{round(r3,4)}, their 
+Spearman correlation is $\rho=\Sexpr{round(rho3,4)}$
+
+\end{itemize}
+
+\textbf{Interpretation:} We observe the effects of transformations on Pearson and Spearman correlation:
+\begin{itemize}
+\item no transformation: Since Y is functionally linear dependent on X (plus additional random noise), there are high Pearson and Spearman correlations, which are almost identical.
+\item logarithmic transformation: Logarithmic transformation is strictly monotonic (and thus, order-preserving), therefore Spearman correlation doesn't change. But it is a non-linear transformation, potentially changing Pearson correlation. Since it comes close to a linear transformation in the range of $X$ and $Y$, only a slight change is visible.
+\item polynomic transformation: Still order-preserving (in this range), though flipping the sign of both $X$ and $Y$. Therefore, Spearman correlation doesn't change. Pearson correlation, on the other hand, decreases since polynomic tranformation is non-linear.
+\end{itemize}
+
+\newpage
+
+Next, we look at examples of perfectly dependent variables X and Y, where both corrleations coefficients are close to 0.
+
+<<1b, fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+n=1000
+X = runif(n=n,0,8*pi)
+Y = sin(X)
+
+r = cor(X,Y)
+rho = cor(X,Y,method = "spearman")
+
+plot(X,Y)
+
+@
+
+\textbf{Observation:} The Pearson correlation of $X$ and $Y$ is \(r\) = \Sexpr{round(r,2)} and their Spearman correlation is $\rho=\Sexpr{round(rho,2)}$. Thus, the correlation coefficients don't detect the functional relationship between $X$ and $Y$.
+
+\newpage
+Finally, we want to check one of the above correlations for statistical significance using \texttt{cor.test} and interpret the result.
+
+<<cortests>>= 
+
+cor.test(X, Y)
+
+
+@
+
+\textbf{Explanation:} The Pearson correlation between  $X$ and $Y$ is $r = \Sexpr{round(r,2)}$, which indicates a weak negative linear relationship.The p-value is $p<.001$, indicating that the linear relationship is statistically significant, meaning we can reject the null hypothesis of zero correlation. However, the linear relationship between $X$ and $Y$ is weak, and we know that the real relationship is non-linear (sinusoid). The statistical significance happens because of the large amount of data points (n = \Sexpr{n}).
+
+\newpage
+\section{Exercise 2: Probability \& Simulation}
+
+In this exercise, we are throwing a die twice and summing the result:
+\begin{itemize}
+\item What is the probability of the sum being exactly 8?
+\item What is the probability of the sum being less than or equal to 5?
+\end{itemize}
+
+First, we are calculating the \underline{exact probabilities:}\\
+
+A die can yield results 1, 2, 3, 4, 5, or 6. When summing exactly 2 integers within that range,
+we can see that 5 combinations lead to a sum of $8$.
+Since we're throwing the dice twice in a row, there are $6*6=36$ total possible combinations.\\
+Thus, 5 out of 36 combinations lead to a sum of 8, the probability is therefore $\frac{5}{36}$.\\
+Therefore, the probability of achieving a sum of 8 is \Sexpr{round((5/36)*100,2)}\%.\\
+
+Next, we look at the probability of the sum being less than or equal than 5. There are 10 combinations summing up to at most 5, the probability is therefore $\frac{10}{36}$.\\
+Therefore, the probability of achieving a sum of at most 5 is \Sexpr{round((10/36)*100,2)}\%.\\
+
+\textbf{Up next, we're gonna simulate these findings:}
+
+<<dice,fig.width=10,fig.height=6,out.width="0.8\\textwidth">>=
+n=10000
+
+sum_is_8 = vector(mode="integer",length=n+1)
+sum_is_8[1]=0
+sum_at_most_5 = vector(mode="integer",length=n+1)
+sum_at_most_5[1]=0
+
+for(i in 2:n+1) {
+  throw_1 = sample(c(1,2,3,4,5,6),size=1,replace = T)
+  throw_2 = sample(c(1,2,3,4,5,6),size=1,replace = T)
+  result = throw_1+throw_2
+  
+  if(result==8) {
+    sum_is_8[i]=sum_is_8[i-1] +1
+  }
+  else {
+    sum_is_8[i]=sum_is_8[i-1]
+  }
+  
+  if(result<=5){
+    sum_at_most_5[i] = sum_at_most_5[i-1] +1
+  } 
+  else {
+    sum_at_most_5[i] = sum_at_most_5[i-1]
+  }
+}
+
+throw=1:n
+sum_is_8 = sum_is_8[2:(n+1)]
+sum_at_most_5=sum_at_most_5[2:(n+1)]
+
+
+prop_8 = sum_is_8/throw
+prop_5 = sum_at_most_5/throw
+
+par(mfrow = c(1, 2))     
+par(mar = c(4, 4, 2, 1))
+
+plot(throw,prop_8,type="l")
+abline(5/36,0,col="red")
+
+plot(throw,prop_5,type="l")
+abline(10/36,0,col="red")
+
+
+@
+
+\newpage
+In the second part, we consider 6 chocolate eggs from which 2 contain our favourite filling. We want to calculate and simulate the probability of drawing at least one of them when we can draw 2 eggs uniformly at random (without replacement).\\
+
+\textbf{Exact calculation.}
+Let there be 6 eggs total, with 2 favorites and 4 non-favorites. We draw 2 without replacement.
+
+Total number of unordered draws: $\binom{6}{2}$.
+Unfavorable draws (no favorite): choose both from the 4 non-favorites, $\binom{4}{2}$.
+
+\[
+P(\text{at least one favorite})
+= 1 - P(\text{no favorite})
+= 1 - \frac{\binom{4}{2}}{\binom{6}{2}}
+= 1 - \frac{6}{15}
+= \frac{3}{5}.
+\]
+
+\textbf{Simulation.}
+<<shoki,fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+n=10000
+
+sum_at_least_1 = vector(mode="integer",length=n+1)
+sum_at_least_1[1]=0
+
+for(i in 2:n+1) {
+  draw = sample(c(1,2,3,4,5,6),size=2,replace = F)
+  if(any(draw==1) | any(draw==2)) {
+    sum_at_least_1[i]=sum_at_least_1[i-1] +1
+  }
+  else {
+    sum_at_least_1[i]=sum_at_least_1[i-1]
+  }
+}
+
+throw=1:n
+sum_at_least_1 = sum_at_least_1[2:(n+1)]
+prop_schoki_draw = sum_at_least_1/throw
+
+plot(throw,prop_schoki_draw,type="l")
+abline(3/5,0,col="red")
+@
+\newpage
+
+
+
+
+
+
+
+
+\end{document}

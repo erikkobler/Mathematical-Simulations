@@ -1,0 +1,155 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{float}
+\geometry{margin=1in}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell} 
+
+\title{Unbiasedness \& Consistency}
+\author{Erik Kobler}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Linear Regression: Unbiased \& Consistent Estimators}
+
+What are \textit{unbiased} and \textit{consistent} estimators?
+\begin{itemize}
+\item \textit{unbiased}: On average, it hits the true value rather than systematically over- or under-estimating it.
+\item \textit{consistent}: With more and more data, it gets closer and closer to the true value.
+\end{itemize}
+
+
+Next we look at the following linear model:
+$Y=\alpha+\beta x+\varepsilon$, with 
+\begin{itemize}
+\item $\mathbb{E}(\varepsilon)=0$ and
+\item $\mathrm{Var}(\varepsilon)=\sigma^2$
+\end{itemize}
+
+Now we consider the estimator $\hat{\beta}_n=\frac{\sum_{i=1}^n (x_i - \bar{x}_n)(y_i - \bar{y}_n)  }{\sum{i=1}^n (x_i - \bar{x}_n)^2}$ for sample size $n$. We want to show...
+\begin{enumerate}
+\item $\mathbb{E}(\hat \beta_n)= \beta$ (unbiased estimator) 
+\item $\lim_{n \to \infty} \hat \beta_n=\beta$ (consistent estimator)
+\item Let $\varepsilon \sim \mathcal{N}(0,\sigma^2)$. Visualize distribution of $\hat \beta_n$
+\end{enumerate}
+
+\textbf{Simulations.}
+<<lm,echo=FALSE,message=FALSE,fig.width=10,fig.height=6,out.width="0.8\\textwidth">>=
+library(dplyr)
+library(kableExtra)
+
+max_n = c(seq(10,100,by=10),seq(200,500,by=100),1000)
+n_samples = 1000
+alpha=0
+beta = runif(1,1,10)
+sigma2 = runif(1,1,10)
+
+simulation = data.frame(samplesize=vector("integer"),sample_id=vector("integer"),beta_n=vector("numeric"))
+for(i in 1:n_samples) {
+  x= vector("numeric")
+  eps = vector("numeric")
+  for(n in max_n) {
+    
+    #print(paste("size:",n,"id",i))
+    existing_size = length(x)
+    x =   c(x,runif(n-existing_size,0,1))
+    eps = c(eps,rnorm(n-existing_size,0,sigma2))
+    #eps =c(eps,runif(n-existing_size,0,sigma2))
+    y = alpha + beta*x + eps
+    
+    beta_n = (sum( (x-mean(x))*(y-mean(y)) )) / (sum( (x-mean(x))^2 ))
+    simulation = rbind(simulation , data.frame(samplesize=n,sample_id=i,beta_n=beta_n))
+  
+  }
+}
+
+summary = simulation %>%
+  group_by(samplesize) %>%
+  summarise(exp_beta_n=mean(beta_n)) %>%
+  mutate(diff_to_true = exp_beta_n-beta)
+              
+
+selected_samples = sample(1:n_samples,size = 5,replace = F)  
+selection = simulation %>%
+  group_by(samplesize) %>%
+  filter(sample_id %in% selected_samples)
+
+kable(summary,caption="Estimator Consistency",align="c",col.names = c("Samplesize","Expected Value Beta","Difference to true Beta"),digits = 2) %>%
+  kable_styling(latex_options = "HOLD_position")
+
+@
+
+The true Beta is $\beta=\Sexpr{beta}$. Per samplesize, \underline{\Sexpr{n_samples} samples} were drawn.\\
+We observe the expected value $\hat \beta_n$ approaches $\beta$, showing that $\hat \beta_n$ is \underline{unbiased}.
+
+<<lm2,echo=FALSE,warning=FALSE,fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+library(ggplot2)
+
+simulation %>%
+  mutate(samplesize=as.factor(samplesize)) %>%
+  ggplot(aes(x=samplesize,y=beta_n)) + geom_boxplot()+ geom_jitter(aes(x=samplesize,y=beta_n),width=0.3,alpha=0.02)+
+  geom_hline(yintercept=beta,col="red")+
+  geom_point(data=summary %>% mutate(samplesize=as.factor(samplesize)),aes(x=samplesize,y=exp_beta_n),col="blue",shape=3)+
+  theme_minimal()
+
+
+@
+
+Now, let's look at growing sample size for individual samples. We see that $\hat \beta_n$ approaches $\beta$ with growing sample size. This shows \underline{consistency} of the estimator $\hat \beta_n$.
+
+<<lm3,echo=FALSE,,warning=FALSE,fig.width=6,fig.height=6,out.width="0.8\\textwidth">>=
+
+max_n = 1000
+n_samples = 5
+
+simulation_ind = data.frame(samplesize=vector("integer"),sample_id=vector("integer"),beta_n=vector("numeric"))
+for(i in 1:n_samples) {
+  x= vector("numeric")
+  eps = vector("numeric")
+  for(n in 10:max_n) {
+    
+    existing_size = length(x)
+    x =   c(x,runif(n-existing_size,0,1))
+    eps = c(eps,rnorm(n-existing_size,0,sigma2))
+    #eps =c(eps,runif(n-existing_size,0,sigma2))
+    y = alpha + beta*x + eps
+    
+    beta_n = (sum( (x-mean(x))*(y-mean(y)) )) / (sum( (x-mean(x))^2 ))
+    simulation_ind = rbind(simulation_ind , data.frame(samplesize=n,sample_id=i,beta_n=beta_n))
+  
+  }
+}
+
+simulation_ind %>%
+  mutate(sample_id=as.factor(sample_id)) %>%
+  ggplot(aes(x=samplesize,y=beta_n,col=sample_id)) + geom_line() + geom_hline(yintercept=beta,col="red")+
+  theme_minimal()
+
+distr=simulation %>%
+  filter(samplesize==max(samplesize) )
+
+mu = mean(distr$beta_n,na.rm = T)
+std = sd(distr$beta_n,na.rm=T)
+
+distr %>%
+  ggplot(aes(x = beta_n)) +
+  geom_histogram(aes(y = ..density..), bins = 30, fill = "grey80") +
+  stat_function(fun = dnorm,
+                args = list(mean = mu, sd = std),
+                linewidth = 1) +
+  theme_minimal()
+@
+
+\newpage
+
+
+\end{document}

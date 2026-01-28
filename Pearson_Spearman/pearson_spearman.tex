@@ -1,0 +1,309 @@
+\documentclass[a4paper,12pt]{article}\usepackage[]{graphicx}\usepackage[]{xcolor}
+% maxwidth is the original width if it is less than linewidth
+% otherwise use linewidth (to make sure the graphics do not exceed the margin)
+\makeatletter
+\def\maxwidth{ %
+  \ifdim\Gin@nat@width>\linewidth
+    \linewidth
+  \else
+    \Gin@nat@width
+  \fi
+}
+\makeatother
+
+\definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
+\newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
+\newcommand{\hlsng}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
+\newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
+\newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
+\newcommand{\hldef}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
+\newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
+\newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
+\newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
+\newcommand{\hlkwd}[1]{\textcolor[rgb]{0.737,0.353,0.396}{\textbf{#1}}}%
+\let\hlipl\hlkwb
+
+\usepackage{framed}
+\makeatletter
+\newenvironment{kframe}{%
+ \def\at@end@of@kframe{}%
+ \ifinner\ifhmode%
+  \def\at@end@of@kframe{\end{minipage}}%
+  \begin{minipage}{\columnwidth}%
+ \fi\fi%
+ \def\FrameCommand##1{\hskip\@totalleftmargin \hskip-\fboxsep
+ \colorbox{shadecolor}{##1}\hskip-\fboxsep
+     % There is no \\@totalrightmargin, so:
+     \hskip-\linewidth \hskip-\@totalleftmargin \hskip\columnwidth}%
+ \MakeFramed {\advance\hsize-\width
+   \@totalleftmargin\z@ \linewidth\hsize
+   \@setminipage}}%
+ {\par\unskip\endMakeFramed%
+ \at@end@of@kframe}
+\makeatother
+
+\definecolor{shadecolor}{rgb}{.97, .97, .97}
+\definecolor{messagecolor}{rgb}{0, 0, 0}
+\definecolor{warningcolor}{rgb}{1, 0, 1}
+\definecolor{errorcolor}{rgb}{1, 0, 0}
+\newenvironment{knitrout}{}{} % an empty environment to be redefined in TeX
+
+\usepackage{alltt}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{float}
+\geometry{margin=1in}
+
+\title{Pearson \& Spearman Correlation}
+\author{Erik Kobler}
+\date{\today}
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\begin{document}
+
+\maketitle
+
+\section{Pearson \& Spearman}
+
+First, we look at pearson and spearman corrleations of the following random variables:
+\begin{itemize}
+\item $X \sim \mathrm{Uniform}(1,2)$ and $Y= 8X + \varepsilon$, where $\varepsilon \sim \mathrm{Normal}(1.5,1)$
+
+\item $\log(X)$ and $\log(Y)$
+\item $-X^6$ and $-Y^6$
+
+\end{itemize}
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{n}\hlkwb{=}\hlnum{1000}
+\hldef{X} \hlkwb{=} \hlkwd{runif}\hldef{(}\hlkwc{n}\hldef{=n,}\hlkwc{min}\hldef{=}\hlnum{1}\hldef{,}\hlkwc{max}\hldef{=}\hlnum{2}\hldef{)}
+\hldef{eps} \hlkwb{=} \hlkwd{rnorm}\hldef{(}\hlkwc{n}\hldef{=n,}\hlnum{1.5}\hldef{,}\hlnum{1}\hldef{)}
+\hldef{Y}\hlkwb{=}\hlnum{8}\hlopt{*}\hldef{X}\hlopt{+}\hldef{eps}
+
+\hldef{r1} \hlkwb{=} \hlkwd{cor}\hldef{(X,Y)}
+\hldef{rho1}\hlkwb{=} \hlkwd{cor}\hldef{(X,Y,}\hlkwc{method}\hldef{=}\hlsng{"spearman"}\hldef{)}
+
+\hldef{r2} \hlkwb{=} \hlkwd{cor}\hldef{(}\hlkwd{log}\hldef{(X),}\hlkwd{log}\hldef{(Y))}
+\hldef{rho2} \hlkwb{=} \hlkwd{cor}\hldef{(}\hlkwd{log}\hldef{(X),}\hlkwd{log}\hldef{(Y),}\hlkwc{method}\hldef{=}\hlsng{"spearman"}\hldef{)}
+
+\hldef{r3} \hlkwb{=} \hlkwd{cor}\hldef{(}\hlopt{-}\hldef{X}\hlopt{^}\hlnum{6}\hldef{,}\hlopt{-}\hldef{Y}\hlopt{^}\hlnum{6}\hldef{)}
+\hldef{rho3} \hlkwb{=} \hlkwd{cor}\hldef{(}\hlopt{-}\hldef{X}\hlopt{^}\hlnum{6}\hldef{,}\hlopt{-}\hldef{Y}\hlopt{^}\hlnum{6}\hldef{,}\hlkwc{method} \hldef{=} \hlsng{"spearman"}\hldef{)}
+
+\hlkwd{par}\hldef{(}\hlkwc{mfrow} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1}\hldef{,} \hlnum{3}\hldef{))}
+\hlkwd{par}\hldef{(}\hlkwc{mar} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{4}\hldef{,} \hlnum{4}\hldef{,} \hlnum{2}\hldef{,} \hlnum{1}\hldef{))}
+
+\hlkwd{plot}\hldef{(X,Y)}
+\hldef{model} \hlkwb{<-} \hlkwd{lm}\hldef{(Y}\hlopt{~}\hldef{X)}
+\hlkwd{abline}\hldef{(model,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+\hlkwd{plot}\hldef{(}\hlkwd{log}\hldef{(X),}\hlkwd{log}\hldef{(Y))}
+\hldef{model} \hlkwb{<-} \hlkwd{lm}\hldef{(}\hlkwd{log}\hldef{(Y)}\hlopt{~}\hlkwd{log}\hldef{(X))}
+\hlkwd{abline}\hldef{(model,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+\hlkwd{plot}\hldef{(}\hlopt{-}\hldef{X}\hlopt{^}\hlnum{6}\hldef{,}\hlopt{-}\hldef{Y}\hlopt{^}\hlnum{6}\hldef{)}
+\hldef{model} \hlkwb{<-} \hlkwd{lm}\hldef{(}\hlopt{-}\hldef{Y}\hlopt{^}\hlnum{6}\hlopt{~-}\hldef{X}\hlopt{^}\hlnum{6}\hldef{)}
+\hlkwd{abline}\hldef{(model,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+\end{alltt}
+\end{kframe}
+\includegraphics[width=0.8\textwidth]{figure/1a-1} 
+\end{knitrout}
+\begin{itemize}
+
+\item The Pearson correlation of X and Y is \(r\) = 0.9138, their Spearman correlation
+is $\rho=0.9216$
+
+\item The Pearson correlation of $\log(X)$ and $\log(Y)$ is \(r\) = 0.9092, their
+Spearman correlation is $\rho=0.9216$
+
+\item The Pearson correlation of $-X^6$ and $-Y^6$ is \(r\) = 0.8638, their 
+Spearman correlation is $\rho=0.9216$
+
+\end{itemize}
+
+\textbf{Interpretation:} We observe the effects of transformations on Pearson and Spearman correlation:
+\begin{itemize}
+\item no transformation: Since Y is functionally linear dependent on X (plus additional random noise), there are high Pearson and Spearman correlations, which are almost identical.
+\item logarithmic transformation: Logarithmic transformation is strictly monotonic (and thus, order-preserving), therefore Spearman correlation doesn't change. But it is a non-linear transformation, potentially changing Pearson correlation. Since it comes close to a linear transformation in the range of $X$ and $Y$, only a slight change is visible.
+\item polynomic transformation: Still order-preserving (in this range), though flipping the sign of both $X$ and $Y$. Therefore, Spearman correlation doesn't change. Pearson correlation, on the other hand, decreases since polynomic tranformation is non-linear.
+\end{itemize}
+
+\newpage
+
+Next, we look at examples of perfectly dependent variables X and Y, where both corrleations coefficients are close to 0.
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{n}\hlkwb{=}\hlnum{1000}
+\hldef{X} \hlkwb{=} \hlkwd{runif}\hldef{(}\hlkwc{n}\hldef{=n,}\hlnum{0}\hldef{,}\hlnum{8}\hlopt{*}\hldef{pi)}
+\hldef{Y} \hlkwb{=} \hlkwd{sin}\hldef{(X)}
+
+\hldef{r} \hlkwb{=} \hlkwd{cor}\hldef{(X,Y)}
+\hldef{rho} \hlkwb{=} \hlkwd{cor}\hldef{(X,Y,}\hlkwc{method} \hldef{=} \hlsng{"spearman"}\hldef{)}
+
+\hlkwd{plot}\hldef{(X,Y)}
+\end{alltt}
+\end{kframe}
+\includegraphics[width=0.8\textwidth]{figure/1b-1} 
+\end{knitrout}
+
+\textbf{Observation:} The Pearson correlation of $X$ and $Y$ is \(r\) = -0.2 and their Spearman correlation is $\rho=-0.2$. Thus, the correlation coefficients don't detect the functional relationship between $X$ and $Y$.
+
+\newpage
+Finally, we want to check one of the above correlations for statistical significance using \texttt{cor.test} and interpret the result.
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hlkwd{cor.test}\hldef{(X, Y)}
+\end{alltt}
+\begin{verbatim}
+## 
+## 	Pearson's product-moment correlation
+## 
+## data:  X and Y
+## t = -6.5712, df = 998, p-value = 8.026e-11
+## alternative hypothesis: true correlation is not equal to 0
+## 95 percent confidence interval:
+##  -0.2623297 -0.1434667
+## sample estimates:
+##        cor 
+## -0.2036485
+\end{verbatim}
+\end{kframe}
+\end{knitrout}
+
+\textbf{Explanation:} The Pearson correlation between  $X$ and $Y$ is $r = -0.2$, which indicates a weak negative linear relationship.The p-value is $p<.001$, indicating that the linear relationship is statistically significant, meaning we can reject the null hypothesis of zero correlation. However, the linear relationship between $X$ and $Y$ is weak, and we know that the real relationship is non-linear (sinusoid). The statistical significance happens because of the large amount of data points (n = 1000).
+
+\newpage
+\section{Exercise 2: Probability \& Simulation}
+
+In this exercise, we are throwing a die twice and summing the result:
+\begin{itemize}
+\item What is the probability of the sum being exactly 8?
+\item What is the probability of the sum being less than or equal to 5?
+\end{itemize}
+
+First, we are calculating the \underline{exact probabilities:}\\
+
+A die can yield results 1, 2, 3, 4, 5, or 6. When summing exactly 2 integers within that range,
+we can see that 5 combinations lead to a sum of $8$.
+Since we're throwing the dice twice in a row, there are $6*6=36$ total possible combinations.\\
+Thus, 5 out of 36 combinations lead to a sum of 8, the probability is therefore $\frac{5}{36}$.\\
+Therefore, the probability of achieving a sum of 8 is 13.89\%.\\
+
+Next, we look at the probability of the sum being less than or equal than 5. There are 10 combinations summing up to at most 5, the probability is therefore $\frac{10}{36}$.\\
+Therefore, the probability of achieving a sum of at most 5 is 27.78\%.\\
+
+\textbf{Up next, we're gonna simulate these findings:}
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{n}\hlkwb{=}\hlnum{10000}
+
+\hldef{sum_is_8} \hlkwb{=} \hlkwd{vector}\hldef{(}\hlkwc{mode}\hldef{=}\hlsng{"integer"}\hldef{,}\hlkwc{length}\hldef{=n}\hlopt{+}\hlnum{1}\hldef{)}
+\hldef{sum_is_8[}\hlnum{1}\hldef{]}\hlkwb{=}\hlnum{0}
+\hldef{sum_at_most_5} \hlkwb{=} \hlkwd{vector}\hldef{(}\hlkwc{mode}\hldef{=}\hlsng{"integer"}\hldef{,}\hlkwc{length}\hldef{=n}\hlopt{+}\hlnum{1}\hldef{)}
+\hldef{sum_at_most_5[}\hlnum{1}\hldef{]}\hlkwb{=}\hlnum{0}
+
+\hlkwa{for}\hldef{(i} \hlkwa{in} \hlnum{2}\hlopt{:}\hldef{n}\hlopt{+}\hlnum{1}\hldef{) \{}
+  \hldef{throw_1} \hlkwb{=} \hlkwd{sample}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{1}\hldef{,}\hlnum{2}\hldef{,}\hlnum{3}\hldef{,}\hlnum{4}\hldef{,}\hlnum{5}\hldef{,}\hlnum{6}\hldef{),}\hlkwc{size}\hldef{=}\hlnum{1}\hldef{,}\hlkwc{replace} \hldef{= T)}
+  \hldef{throw_2} \hlkwb{=} \hlkwd{sample}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{1}\hldef{,}\hlnum{2}\hldef{,}\hlnum{3}\hldef{,}\hlnum{4}\hldef{,}\hlnum{5}\hldef{,}\hlnum{6}\hldef{),}\hlkwc{size}\hldef{=}\hlnum{1}\hldef{,}\hlkwc{replace} \hldef{= T)}
+  \hldef{result} \hlkwb{=} \hldef{throw_1}\hlopt{+}\hldef{throw_2}
+
+  \hlkwa{if}\hldef{(result}\hlopt{==}\hlnum{8}\hldef{) \{}
+    \hldef{sum_is_8[i]}\hlkwb{=}\hldef{sum_is_8[i}\hlopt{-}\hlnum{1}\hldef{]} \hlopt{+}\hlnum{1}
+  \hldef{\}}
+  \hlkwa{else} \hldef{\{}
+    \hldef{sum_is_8[i]}\hlkwb{=}\hldef{sum_is_8[i}\hlopt{-}\hlnum{1}\hldef{]}
+  \hldef{\}}
+
+  \hlkwa{if}\hldef{(result}\hlopt{<=}\hlnum{5}\hldef{)\{}
+    \hldef{sum_at_most_5[i]} \hlkwb{=} \hldef{sum_at_most_5[i}\hlopt{-}\hlnum{1}\hldef{]} \hlopt{+}\hlnum{1}
+  \hldef{\}}
+  \hlkwa{else} \hldef{\{}
+    \hldef{sum_at_most_5[i]} \hlkwb{=} \hldef{sum_at_most_5[i}\hlopt{-}\hlnum{1}\hldef{]}
+  \hldef{\}}
+\hldef{\}}
+
+\hldef{throw}\hlkwb{=}\hlnum{1}\hlopt{:}\hldef{n}
+\hldef{sum_is_8} \hlkwb{=} \hldef{sum_is_8[}\hlnum{2}\hlopt{:}\hldef{(n}\hlopt{+}\hlnum{1}\hldef{)]}
+\hldef{sum_at_most_5}\hlkwb{=}\hldef{sum_at_most_5[}\hlnum{2}\hlopt{:}\hldef{(n}\hlopt{+}\hlnum{1}\hldef{)]}
+
+
+\hldef{prop_8} \hlkwb{=} \hldef{sum_is_8}\hlopt{/}\hldef{throw}
+\hldef{prop_5} \hlkwb{=} \hldef{sum_at_most_5}\hlopt{/}\hldef{throw}
+
+\hlkwd{par}\hldef{(}\hlkwc{mfrow} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1}\hldef{,} \hlnum{2}\hldef{))}
+\hlkwd{par}\hldef{(}\hlkwc{mar} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{4}\hldef{,} \hlnum{4}\hldef{,} \hlnum{2}\hldef{,} \hlnum{1}\hldef{))}
+
+\hlkwd{plot}\hldef{(throw,prop_8,}\hlkwc{type}\hldef{=}\hlsng{"l"}\hldef{)}
+\hlkwd{abline}\hldef{(}\hlnum{5}\hlopt{/}\hlnum{36}\hldef{,}\hlnum{0}\hldef{,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+
+\hlkwd{plot}\hldef{(throw,prop_5,}\hlkwc{type}\hldef{=}\hlsng{"l"}\hldef{)}
+\hlkwd{abline}\hldef{(}\hlnum{10}\hlopt{/}\hlnum{36}\hldef{,}\hlnum{0}\hldef{,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+\end{alltt}
+\end{kframe}
+\includegraphics[width=0.8\textwidth]{figure/dice-1} 
+\end{knitrout}
+
+\newpage
+In the second part, we consider 6 chocolate eggs from which 2 contain our favourite filling. We want to calculate and simulate the probability of drawing at least one of them when we can draw 2 eggs uniformly at random (without replacement).\\
+
+\textbf{Exact calculation.}
+Let there be 6 eggs total, with 2 favorites and 4 non-favorites. We draw 2 without replacement.
+
+Total number of unordered draws: $\binom{6}{2}$.
+Unfavorable draws (no favorite): choose both from the 4 non-favorites, $\binom{4}{2}$.
+
+\[
+P(\text{at least one favorite})
+= 1 - P(\text{no favorite})
+= 1 - \frac{\binom{4}{2}}{\binom{6}{2}}
+= 1 - \frac{6}{15}
+= \frac{3}{5}.
+\]
+
+\textbf{Simulation.}
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{n}\hlkwb{=}\hlnum{10000}
+
+\hldef{sum_at_least_1} \hlkwb{=} \hlkwd{vector}\hldef{(}\hlkwc{mode}\hldef{=}\hlsng{"integer"}\hldef{,}\hlkwc{length}\hldef{=n}\hlopt{+}\hlnum{1}\hldef{)}
+\hldef{sum_at_least_1[}\hlnum{1}\hldef{]}\hlkwb{=}\hlnum{0}
+
+\hlkwa{for}\hldef{(i} \hlkwa{in} \hlnum{2}\hlopt{:}\hldef{n}\hlopt{+}\hlnum{1}\hldef{) \{}
+  \hldef{draw} \hlkwb{=} \hlkwd{sample}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{1}\hldef{,}\hlnum{2}\hldef{,}\hlnum{3}\hldef{,}\hlnum{4}\hldef{,}\hlnum{5}\hldef{,}\hlnum{6}\hldef{),}\hlkwc{size}\hldef{=}\hlnum{2}\hldef{,}\hlkwc{replace} \hldef{= F)}
+  \hlkwa{if}\hldef{(}\hlkwd{any}\hldef{(draw}\hlopt{==}\hlnum{1}\hldef{)} \hlopt{|} \hlkwd{any}\hldef{(draw}\hlopt{==}\hlnum{2}\hldef{)) \{}
+    \hldef{sum_at_least_1[i]}\hlkwb{=}\hldef{sum_at_least_1[i}\hlopt{-}\hlnum{1}\hldef{]} \hlopt{+}\hlnum{1}
+  \hldef{\}}
+  \hlkwa{else} \hldef{\{}
+    \hldef{sum_at_least_1[i]}\hlkwb{=}\hldef{sum_at_least_1[i}\hlopt{-}\hlnum{1}\hldef{]}
+  \hldef{\}}
+\hldef{\}}
+
+\hldef{throw}\hlkwb{=}\hlnum{1}\hlopt{:}\hldef{n}
+\hldef{sum_at_least_1} \hlkwb{=} \hldef{sum_at_least_1[}\hlnum{2}\hlopt{:}\hldef{(n}\hlopt{+}\hlnum{1}\hldef{)]}
+\hldef{prop_schoki_draw} \hlkwb{=} \hldef{sum_at_least_1}\hlopt{/}\hldef{throw}
+
+\hlkwd{plot}\hldef{(throw,prop_schoki_draw,}\hlkwc{type}\hldef{=}\hlsng{"l"}\hldef{)}
+\hlkwd{abline}\hldef{(}\hlnum{3}\hlopt{/}\hlnum{5}\hldef{,}\hlnum{0}\hldef{,}\hlkwc{col}\hldef{=}\hlsng{"red"}\hldef{)}
+\end{alltt}
+\end{kframe}
+\includegraphics[width=0.8\textwidth]{figure/shoki-1} 
+\end{knitrout}
+\newpage
+
+
+
+
+
+
+
+
+\end{document}
